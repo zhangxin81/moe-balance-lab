@@ -173,7 +173,7 @@ def plots(folder, env, steps, summary):
     fig.savefig(folder / "throughput.png", dpi=160)
     plt.close(fig)
     if "stationary" in scenarios:
-        fig, axes = plt.subplots(2, 3, figsize=(12, 7))
+        fig, axes = plt.subplots(2, 3, figsize=(12, 7), sharey="row")
         for col, policy in enumerate(POLICIES):
             selected = [
                 s
@@ -310,7 +310,7 @@ def write_dashboard(folder, env, summary):
         for s in summary
     )
     figures = "".join(
-        f'<figure><img src="{name}" alt="{name}"></figure>'
+        f'<figure><a href="{name}"><img src="{name}" alt="{name}"></a></figure>'
         for name in (
             "throughput.png",
             "ranks.png",
