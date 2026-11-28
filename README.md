@@ -1,5 +1,7 @@
 # MoE Balance Lab
 
+教程主入口已迁到 [xin_tutorial · 任务 12：MoE 专家并行负载均衡](https://github.com/zhangxin81/xin_tutorial/tree/main/parallelism/12_moe_expert_balance)。本仓库保留最初的独立版本；后续实验数据和配套文章放在任务 12。
+
 用一个小 MoE 层观察专家不均衡，再依次加上静态布局、动态重排和热点副本。
 
 代码不依赖 vLLM、DeepInfer 或模型权重。核心实现约 320 行 Python，另外提供实验入口、测试和画图工具。只保留这条路径：
