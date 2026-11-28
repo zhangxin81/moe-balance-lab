@@ -324,8 +324,8 @@ def write_dashboard(folder, env, summary):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MoE Balance Lab</title>
 <style>
-body{{margin:0;background:#f8fafc;color:#172033;font:17px/1.65 
-font-family:system-ui,sans-serif}}
+body{{margin:0;background:#f8fafc;color:#172033;
+font:17px/1.65 system-ui,sans-serif}}
 main{{max-width:1150px;margin:auto;padding:48px 24px}}h1{{font-size:44px;margin:8px 0}}
 .eyebrow{{color:#059669;font-weight:700}}
 p{{max-width:850px}}
