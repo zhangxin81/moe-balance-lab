@@ -182,10 +182,32 @@ def check_run(a, torch, dist, device):
             if local.item() != sum(logical):
                 raise AssertionError("Physical and logical dispatch counts disagree")
             errors.append((actual - expected).abs().max().item())
+    maximum = torch.tensor(max(errors), device=device, dtype=torch.float64)
+    dist.all_reduce(maximum, op=dist.ReduceOp.MAX)
     if rank == 0:
+        a.output.mkdir(parents=True, exist_ok=True)
+        (a.output / "check.json").write_text(
+            json.dumps(
+                dict(
+                    passed=True,
+                    forwards_per_rank=len(errors),
+                    ranks=ranks,
+                    dtype=str(dtype),
+                    max_abs_error=maximum.item(),
+                    atol=tolerance,
+                    rtol=tolerance,
+                    tokens_per_rank=a.tokens,
+                    hidden=a.hidden,
+                    intermediate=a.intermediate,
+                    extra=a.extra,
+                ),
+                indent=2,
+            )
+            + "\n"
+        )
         print(
             f"CHECK PASSED: {len(errors)} forwards/rank, {ranks} ranks, "
-            f"dtype={dtype}, max_abs_error={max(errors):.6g}, extra={a.extra}"
+            f"dtype={dtype}, max_abs_error={maximum.item():.6g}, extra={a.extra}"
         )
 
 

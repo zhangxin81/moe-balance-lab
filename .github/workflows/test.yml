@@ -1,0 +1,22 @@
+name: CPU teaching-lab checks
+on: [push, pull_request]
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - run: uv venv
+      - run: uv pip install -e '.[dev]' --torch-backend=cpu
+      - run: .venv/bin/python -m ruff check .
+      - run: .venv/bin/python -m ruff format --check .
+      - run: .venv/bin/python -m pytest -q
+      - run: .venv/bin/python -m moe_lab.run count --tokens 32 --steps 8
+      - run: >-
+          .venv/bin/python -m torch.distributed.run --standalone --nproc_per_node=2
+          -m moe_lab.run check --device cpu --tokens 17 --hidden 32 --intermediate 64
+      - run: >-
+          .venv/bin/python -m torch.distributed.run --standalone --nproc_per_node=2
+          -m moe_lab.run check --device cpu --tokens 17 --hidden 32 --intermediate 64 --extra 2
