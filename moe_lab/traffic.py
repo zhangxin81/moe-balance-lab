@@ -8,7 +8,7 @@ def routes(seed, step, tokens, experts=8, topk=2, scenario="stationary"):
     rng = random.Random(seed * 1000003 + step)
     hot = (0, 1)
     if scenario == "drift" and step >= 0:
-        hot = (2, 3)
+        hot = (experts // 2 - 1, experts - 2)
     if scenario == "single-hot":
         hot = (0,)
     bias = 0.0 if scenario == "uniform" else 2.0

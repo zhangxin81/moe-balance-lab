@@ -1,7 +1,9 @@
 from argparse import Namespace
 from collections import deque
 
-from moe_lab.run import initial_layout, update_layout
+from moe_lab.placement import score
+from moe_lab.run import calibration, initial_layout, step_routes, update_layout
+from moe_lab.traffic import counts
 
 
 def test_dynamic_uses_only_past_counts_and_waits_until_interval():
@@ -21,3 +23,23 @@ def test_dynamic_uses_only_past_counts_and_waits_until_interval():
     assert update_layout(a, 2, "dynamic", past, layout, 1) == layout
     assert update_layout(a, 2, "dynamic", past, layout, 2) != layout
     assert update_layout(a, 2, "static", past, layout, 2) == layout
+
+
+def test_default_drift_preset_makes_static_stale_then_dynamic_recovers():
+    a = Namespace(
+        experts=8, extra=0, interval=8, window=8, seed=7, tokens=2048, topk=2, steps=64
+    )
+    history = deque(calibration(a, 2, "drift"), maxlen=a.window)
+    initial = initial_layout(a, 2, "static", history)
+    layout = initial_layout(a, 2, "dynamic", history)
+    before, after = [], []
+    for step in range(a.steps):
+        layout = update_layout(a, 2, "dynamic", history, layout, step)
+        observed = counts(step_routes(a, 2, "drift", step)[0], a.experts)
+        if step == a.steps // 2:
+            before = [score([observed], initial), score([observed], layout)]
+        if step == a.steps // 2 + a.interval:
+            after = [score([observed], initial), score([observed], layout)]
+        history.append(observed)
+    assert before[0] == before[1]
+    assert after[1] < 0.7 * after[0]
