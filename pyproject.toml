@@ -1,0 +1,15 @@
+[project]
+name = "moe-balance-lab"
+version = "0.1.0"
+description = "A small, observable expert-parallel MoE teaching lab"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.9", "matplotlib>=3.9", "pillow>=11", "markdown>=3.7"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
